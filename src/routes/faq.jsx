@@ -1,0 +1,7 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+import { ServicePage } from '../components/ServicePage'
+import { Icon } from '../components/StoreShell'
+export const Route=createFileRoute('/faq')({head:()=>({meta:[{title:'الأسئلة الشائعة | ندى'},{name:'description',content:'إجابات واضحة عن الطلب والدفع والتوصيل وأصالة المنتجات.'},{property:'og:title',content:'الأسئلة الشائعة | ندى'},{property:'og:description',content:'كل ما تحتاجين معرفته قبل وبعد الطلب.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Faq})
+const questions=[['هل أحتاج إلى حساب لإتمام الطلب؟','لا. اختاري المنتجات ثم أدخلي اسمكِ ورقم هاتفكِ وعنوانكِ فقط، وسنتواصل معكِ للتأكيد.'],['كيف أتأكد أن المنتجات أصلية؟','نتعامل مع موردين موثوقين ونفحص العبوة والباركود وملصقات المنتج قبل الشحن.'],['ما طرق الدفع المتاحة؟','الدفع نقداً عند الاستلام متاح لجميع الطلبات.'],['هل يمكن تعديل الطلب بعد إرساله؟','نعم، أخبرينا بالتعديل عند اتصال التأكيد قبل تسليم الطلب للمندوب.'],['متى يصل طلبي؟','غالباً خلال 24–48 ساعة بعد تأكيد الطلب، بحسب المنطقة.']]
+function Faq(){const [open,setOpen]=useState(0);return <ServicePage eyebrow="نحن هنا لمساعدتكِ" title="الأسئلة الأكثر شيوعاً" intro="إجابات مختصرة وواضحة لتسوق مريح بلا مفاجآت." icon="help_center"><div className="faq-list">{questions.map((q,i)=><article className={open===i?'open':''} key={q[0]}><button onClick={()=>setOpen(open===i?-1:i)}><span>{q[0]}</span><Icon>{open===i?'remove':'add'}</Icon></button><div><p>{q[1]}</p></div></article>)}</div></ServicePage>}
