@@ -6,3 +6,6 @@
 - [x] Save real orders in the database with order codes; wire checkout + order tracking.
 - [x] Category filtering: nav sections (makeup, hair, body, perfume, tools, offers) show matching products in /products.
 - [x] Complete missing category pages (products added for makeup, hair, body, perfume, tools + offers view).
+- [x] Admin phase 1: admin login + orders dashboard (status, WhatsApp).
+- [ ] Admin phase 2: products in database + product management.
+- [ ] Admin phase 3: stats, coupons, settings.
