@@ -47,3 +47,12 @@
 .faq-list article.open>div p{padding-bottom:18px}
 @media(max-width:900px){.favorite-list,.info-grid,.steps{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.favorites-head,.service-hero{padding:40px 0}.favorites-head h1,.service-hero h1{font-size:29px}.favorite-list{grid-template-columns:1fr 1fr;gap:9px}.info-grid,.steps{grid-template-columns:1fr}.service-content{padding-top:35px}.service-cta{align-items:flex-start;flex-direction:column}.track-form{grid-template-columns:1fr;padding:18px}.track-form button{grid-column:auto}.soft-button{display:flex;padding:8px}.soft-button span:not(.material-symbols-outlined){display:none}.soft-button b{display:none}}
+/* Order confirmation + tracking result additions */
+.order-modal>*+*{margin-top:12px}
+.order-code{color:var(--primary);font-size:1.3em;letter-spacing:1px;direction:ltr;display:inline-block}
+.order-modal .text-button{margin-top:10px;color:var(--muted)}
+.success-icon.error{background:#f7e3e6;color:var(--primary-2)}
+.track-meta{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap}
+.track-meta div{display:grid;gap:2px}
+.track-meta small{font-size:11px;opacity:.75}
+.track-result.not-found{background:#f7e3e6;color:#7c2d3a}
