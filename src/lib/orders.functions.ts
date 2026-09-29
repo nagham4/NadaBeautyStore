@@ -20,29 +20,29 @@ export const createOrder = createServerFn({ method: 'POST' })
   .inputValidator((input: Record<string, unknown>) => {
     const str = (v: unknown, max: number) =>
       typeof v === 'string' && v.trim().length ? v.trim().slice(0, max) : null
-    const customer_name = str(input.customer_name, 120)
-    const phone = str(input.phone, 20)
-    const address = str(input.address, 300)
+    const customer_name = str(input['customer_name'], 120)
+    const phone = str(input['phone'], 20)
+    const address = str(input['address'], 300)
     if (!customer_name || !phone || !address) throw new Error('الرجاء إكمال الاسم ورقم الهاتف والعنوان')
     if (!/^[0-9+ \-]{8,15}$/.test(phone)) throw new Error('رقم الهاتف غير صالح')
-    const raw = Array.isArray(input.items) ? input.items : []
+    const raw = Array.isArray(input['items']) ? input['items'] : []
     const items = (raw as Record<string, unknown>[]).map((x) => ({
-      id: Number(x?.id) || 0,
-      name: String(x?.name || '').slice(0, 200),
-      brand: String(x?.brand || '').slice(0, 100),
-      price: Math.max(0, Number(x?.price) || 0),
-      qty: Math.min(99, Math.max(1, Number(x?.qty) || 1)),
-      image: String(x?.image || '').slice(0, 600),
+      id: Number(x?.['id']) || 0,
+      name: String(x?.['name'] || '').slice(0, 200),
+      brand: String(x?.['brand'] || '').slice(0, 100),
+      price: Math.max(0, Number(x?.['price']) || 0),
+      qty: Math.min(99, Math.max(1, Number(x?.['qty']) || 1)),
+      image: String(x?.['image'] || '').slice(0, 600),
     })).filter((x) => x.name)
     if (!items.length) throw new Error('سلتكِ فارغة')
     const clamp = (v: unknown) => Math.max(0, Math.min(999999, Math.round(Number(v) || 0)))
     return {
       customer_name, phone, address,
-      notes: str(input.notes, 500) || '',
+      notes: str(input['notes'], 500) || '',
       items,
-      subtotal: clamp(input.subtotal),
-      discount: clamp(input.discount),
-      total: clamp(input.total),
+      subtotal: clamp(input['subtotal']),
+      discount: clamp(input['discount']),
+      total: clamp(input['total']),
     }
   })
   .handler(async ({ data }) => {
@@ -54,8 +54,8 @@ export const createOrder = createServerFn({ method: 'POST' })
 
 export const trackOrder = createServerFn({ method: 'GET' })
   .inputValidator((input: Record<string, unknown>) => {
-    const code = typeof input.code === 'string' ? input.code.trim().toUpperCase().replace(/\s+/g, '') : ''
-    const phone = typeof input.phone === 'string' ? input.phone.trim() : ''
+    const code = typeof input['code'] === 'string' ? input['code'].trim().toUpperCase().replace(/\s+/g, '') : ''
+    const phone = typeof input['phone'] === 'string' ? input['phone'].trim() : ''
     if (!code || !phone) throw new Error('أدخلي رقم الطلب ورقم الهاتف')
     return { code, phone }
   })
@@ -69,16 +69,16 @@ export const trackOrder = createServerFn({ method: 'GET' })
     if (error) { console.error('trackOrder failed:', error.message); throw new Error('حدث خطأ، حاولي لاحقاً') }
     if (!order) return { found: false as const }
     const digits = (s: string) => s.replace(/\D/g, '')
-    if (digits(order.phone).slice(-9) !== digits(data.phone).slice(-9)) return { found: false as const }
+    if (digits(order['phone']).slice(-9) !== digits(data.phone).slice(-9)) return { found: false as const }
     return {
       found: true as const,
       order: {
-        code: order.code as string,
-        status: order.status as string,
-        created_at: order.created_at as string,
-        total: order.total as number,
-        items: (order.items as { name: string; qty: number; price: number }[]) || [],
-        customer_name: order.customer_name as string,
+        code: order['code'] as string,
+        status: order['status'] as string,
+        created_at: order['created_at'] as string,
+        total: order['total'] as number,
+        items: (order['items'] as { name: string; qty: number; price: number }[]) || [],
+        customer_name: order['customer_name'] as string,
       },
     }
   })
