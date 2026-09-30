@@ -62,3 +62,13 @@
 .admin-list{display:grid;gap:10px}.admin-empty{text-align:center;color:var(--muted);padding:40px}.admin-order{background:#fff;border-radius:10px;border:1px solid #eee;transition:.3s}.admin-order.open{box-shadow:var(--shadow)}.admin-order-row{display:grid;grid-template-columns:90px 1.2fr 1fr 1.3fr 80px 140px;gap:10px;align-items:center;padding:14px 18px;cursor:pointer;font-size:14px}.admin-order-row b{color:var(--primary)}.status{height:36px;border-radius:7px;border:1px solid var(--line);padding:0 8px}.status.s0{background:#fff4dc}.status.s1{background:#e3eefc}.status.s2{background:#dce7dc}.status.s3{background:#f7dede}
 .admin-order-details{border-top:1px solid #eee;padding:16px 18px;animation:fadeUp .3s ease both;font-size:14px}.admin-order-details p{display:flex;gap:6px;align-items:center;margin:0 0 8px}.admin-order-details ul{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}.admin-order-details li{display:flex;gap:10px;align-items:center}.admin-order-details li img{width:44px;height:44px;border-radius:6px;object-fit:cover}.admin-order-details li span{flex:1}.admin-sum{display:flex;gap:18px;justify-content:flex-end;color:var(--muted)}.admin-sum b{color:var(--primary)}.admin-actions{display:flex;gap:8px;margin-top:12px}
 @media(max-width:800px){.admin-stats{grid-template-columns:repeat(2,1fr)}.admin-order-row{grid-template-columns:1fr 1fr}}
+
+/* ===== Account page ===== */
+.account-page{display:flex;justify-content:center;padding:48px 16px}
+.account-card{background:var(--surface,#fff);border:1px solid var(--border,#eee);border-radius:20px;padding:36px 32px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 32px rgba(110,35,52,.08);animation:fadeUp .5s ease}
+.account-avatar .material-symbols-outlined{font-size:72px;color:var(--primary,#6e2334)}
+.account-card h1{margin:8px 0 4px;font-size:1.5rem}
+.account-email{color:var(--muted,#888);font-size:.9rem;margin-bottom:12px}
+.account-card p{display:flex;align-items:center;justify-content:center;gap:6px}
+.account-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.account-note{font-size:.8rem;color:var(--muted,#888);margin-top:12px;line-height:1.6}
