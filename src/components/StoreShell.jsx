@@ -29,7 +29,7 @@ export function Header() {
    <div className="wrap header-main">
     <Link to="/" className="brand"><strong>ندى</strong><span>للعناية والجمال</span><small>NADI BEAUTY ATELIER</small></Link>
     <form className={'search '+(searchOpen?'open':'')} onSubmit={doSearch}><Icon>search</Icon><input aria-label="بحث" value={q} onChange={e=>setQ(e.target.value)} placeholder="ابحثي عن منتج، علامة تجارية، أو تصنيف..."/><button className="icon-button" type="button" onClick={()=>setSearchOpen(false)} aria-label="إغلاق البحث"><Icon>close</Icon></button></form>
-    <div className="header-actions"><button className="icon-button mobile-search" onClick={()=>setSearchOpen(true)} aria-label="فتح البحث"><Icon>search</Icon></button><Link to="/account" className="soft-button"><Icon>person</Icon><span>حسابي</span></Link><Link to="/favorites" className="soft-button"><Icon>favorite</Icon><span>المفضلة</span><b>3</b></Link><Link to="/cart" className="cart-button"><Icon>shopping_bag</Icon><span>السلة</span><b>{cartCount}</b></Link></div>
+    <div className="header-actions"><button className="icon-button mobile-search" onClick={()=>setSearchOpen(true)} aria-label="فتح البحث"><Icon>search</Icon></button><Link to="/favorites" className="soft-button"><Icon>favorite</Icon><span>المفضلة</span><b>3</b></Link><Link to="/cart" className="cart-button"><Icon>shopping_bag</Icon><span>السلة</span><b>{cartCount}</b></Link></div>
    </div>
    <nav className="nav"><div className="wrap nav-scroll">{navLinks.map(([to,label,cat])=><Link key={label} to={to} {...(cat?{search:{category:cat}}:{})} className={cat==='offers'?'sale':undefined}>{label}</Link>)}</div></nav>
   </header>
