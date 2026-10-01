@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { Icon } from '../../components/StoreShell'
-import { categories, images } from '../../components/store-data'
+import { categories } from '../../components/store-data'
 import { resolveImage } from '../../components/products-store'
 
 export const Route = createFileRoute('/_authenticated/admin-products')({
