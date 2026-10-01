@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { Breadcrumb, Footer, Header, Icon, ProductCard, Toast } from '../components/StoreShell'
-import { products, categories } from '../components/store-data'
+import { categories } from '../components/store-data'
+import { useProducts } from '../components/products-store'
 
 export const Route=createFileRoute('/products')({
  validateSearch:(search)=>({
@@ -12,11 +13,12 @@ export const Route=createFileRoute('/products')({
  component:Products
 })
 
-const countFor=cat=>cat==='offers'?products.filter(p=>p.old).length:cat?products.filter(p=>p.category===cat).length:products.length
-const chips=[{slug:undefined,label:`الكل (${products.length})`},...categories.map(c=>({slug:c.slug,label:`${c.label} (${countFor(c.slug)})`}))]
-const brands=[...new Set(products.map(p=>p.brand))]
+const countFor=(products,cat)=>cat==='offers'?products.filter(p=>p.old).length:cat?products.filter(p=>p.category===cat).length:products.length
+const makeChips=products=>[{slug:undefined,label:`الكل (${products.length})`},...categories.map(c=>({slug:c.slug,label:`${c.label} (${countFor(products,c.slug)})`}))]
+const makeBrands=products=>[...new Set(products.map(p=>p.brand))]
 
 function Products(){
+ const products=useProducts();const chips=makeChips(products);const brands=makeBrands(products)
  const {category:cat,q:initialQ}=Route.useSearch()
  const navigate=useNavigate()
  const [search,setSearch]=useState(initialQ||'')
@@ -29,6 +31,6 @@ function Products(){
   let list=cat==='offers'?products.filter(p=>p.old):cat?products.filter(p=>p.category===cat):products
   if(search)list=list.filter(p=>p.name.includes(search)||p.brand.toLowerCase().includes(search.toLowerCase()))
   return [...list].sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:0)
- },[search,sort,cat])
+ },[search,sort,cat,products])
  return <div dir="rtl"><Header/><main className="page"><Breadcrumb items={meta?[meta.label]:['جميع المنتجات']}/><section className="catalog-intro"><div className="wrap"><span>مخزون أصلي مضمون • شحن خلال 24 ساعة</span><h1>{meta?meta.heading:'كل منتجات المتجر'}</h1><p>{meta?meta.intro:'تسوقي كل منتجات ندى الأصلية: عناية بالبشرة، مكياج، شعر، جسم، عطور وأدوات تجميل — بخصومات وتوصيل سريع.'}</p><div className="stats"><b>{products.length} <small>مستحضراً متوفراً</small></b><b>100% <small>أصالة وجودة</small></b><b>4.9★ <small>تقييم المشترين</small></b></div></div></section><section className="wrap catalog-controls"><div className="chips">{chips.map(c=><button key={c.label} className={(c.slug||undefined)===(cat||undefined)?'active':undefined} onClick={()=>setCat(c.slug)}>{c.label}</button>)}</div><div className="catalog-bar"><button className="filter-toggle" onClick={()=>setFilter(!filter)}><Icon>tune</Icon> تصفية النتائج</button><div className="catalog-search"><Icon>search</Icon><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="ابحثي في النتائج"/></div><select value={sort} onChange={e=>setSort(e.target.value)} aria-label="ترتيب المنتجات"><option value="popular">الأكثر مبيعاً ورواجاً</option><option value="low">السعر: من الأقل للأعلى</option><option value="high">السعر: من الأعلى للأقل</option></select></div><div className="catalog-layout"><aside className={filter?'open':''}><div className="aside-head"><h3>تصفية دقيقة</h3><button onClick={()=>setFilter(false)} className="icon-button"><Icon>close</Icon></button></div><fieldset><legend>نطاق السعر (شيكل ₪)</legend><div className="price-inputs"><input placeholder="من"/><span>—</span><input placeholder="إلى"/></div></fieldset><fieldset><legend>العلامة التجارية</legend>{brands.map(x=><label key={x}><input type="checkbox"/> {x}</label>)}</fieldset><fieldset><legend>نوع البشرة</legend>{['الدهنية والمعرضة للحبوب','المختلطة','الجافة وشديدة الجفاف','الحساسة'].map(x=><label key={x}><input type="checkbox"/> {x}</label>)}</fieldset><button className="primary-button wide" onClick={()=>setFilter(false)}><Icon>check</Icon> تطبيق التصفية</button></aside><div className="catalog-results"><p className="result-count">يتم عرض <strong>{shown.length}</strong> من أصل {countFor(cat)||products.length} منتج متوفر</p><div className="product-grid catalog-grid">{shown.map(p=><ProductCard key={p.id} product={p} onAdd={add}/>)}</div>{!shown.length&&<div className="empty">لا توجد منتجات تطابق بحثكِ</div>}</div></div></section></main><Footer/><Toast show={toast}/></div>
 }

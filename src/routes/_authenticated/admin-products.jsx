@@ -1,0 +1,138 @@
+import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from '@/integrations/supabase/client'
+import { Icon } from '../../components/StoreShell'
+import { categories } from '../../components/store-data'
+import { resolveImage } from '../../components/products-store'
+
+export const Route = createFileRoute('/_authenticated/admin-products')({
+  head: () => ({ meta: [
+    { title: 'إدارة المنتجات — ندى' },
+    { name: 'description', content: 'إضافة وتعديل وحذف منتجات متجر ندى.' },
+    { property: 'og:title', content: 'إدارة المنتجات — ندى' },
+    { property: 'og:description', content: 'إضافة وتعديل وحذف منتجات متجر ندى.' },
+    { name: 'robots', content: 'noindex' },
+  ] }),
+  component: AdminProducts,
+})
+
+const CATS = categories.filter(c => c.slug !== 'offers')
+const catLabel = s => CATS.find(c => c.slug === s)?.label || s
+const empty = { name: '', brand: '', category: 'skin', price: '', old: '', image: '', badge: '', desc: '', in_stock: true, active: true }
+
+function AdminProducts() {
+  const navigate = useNavigate()
+  const [isAdmin, setIsAdmin] = useState(null)
+  const [items, setItems] = useState([])
+  const [cat, setCat] = useState('all')
+  const [q, setQ] = useState('')
+  const [edit, setEdit] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+
+  const load = async () => {
+    const { data } = await supabase.from('products').select('*').order('sort').order('id')
+    setItems(data || [])
+  }
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser()
+      const { data } = await supabase.rpc('has_role', { _user_id: u.user.id, _role: 'admin' })
+      setIsAdmin(!!data)
+      if (data) load()
+    })()
+  }, [])
+
+  const shown = useMemo(() => items.filter(p =>
+    (cat === 'all' || p.category === cat) && (!q || p.name.includes(q) || p.brand.toLowerCase().includes(q.toLowerCase()))), [items, cat, q])
+
+  const save = async e => {
+    e.preventDefault(); setBusy(true); setMsg('')
+    const row = { name: edit.name.trim(), brand: edit.brand.trim(), category: edit.category, price: Number(edit.price),
+      old: edit.old === '' || edit.old == null ? null : Number(edit.old), image: edit.image.trim(), badge: edit.badge || null,
+      desc: edit.desc || null, in_stock: edit.in_stock, active: edit.active }
+    const { error } = edit.id
+      ? await supabase.from('products').update(row).eq('id', edit.id)
+      : await supabase.from('products').insert({ ...row, sort: items.length + 1 })
+    setBusy(false)
+    if (error) { setMsg('تعذر الحفظ: ' + error.message); return }
+    setEdit(null); load()
+  }
+  const remove = async p => {
+    if (!confirm(`حذف «${p.name}» نهائياً؟`)) return
+    setItems(x => x.filter(i => i.id !== p.id))
+    const { error } = await supabase.from('products').delete().eq('id', p.id)
+    if (error) load()
+  }
+  const toggle = async (p, field) => {
+    setItems(x => x.map(i => i.id === p.id ? { ...i, [field]: !p[field] } : i))
+    const { error } = await supabase.from('products').update({ [field]: !p[field] }).eq('id', p.id)
+    if (error) load()
+  }
+  const signOut = async () => { await supabase.auth.signOut(); navigate({ to: '/auth', replace: true }) }
+
+  if (isAdmin === null) return <main dir="rtl" className="admin-auth"><p>جارٍ التحميل...</p></main>
+  if (!isAdmin) return <main dir="rtl" className="admin-auth"><div className="admin-auth-card"><h1>لا تملكين صلاحية الإدارة</h1><button className="primary-button" onClick={signOut}>تسجيل الخروج</button></div></main>
+
+  return <main dir="rtl" className="admin">
+    <header className="admin-top wrap">
+      <div className="brand"><strong>ندى</strong><span>لوحة الإدارة</span></div>
+      <nav className="admin-tabs"><Link to="/admin">الطلبات</Link><Link to="/admin-products" className="active">المنتجات</Link></nav>
+      <div className="admin-top-actions"><Link to="/" className="soft-button"><Icon>storefront</Icon>المتجر</Link><button className="soft-button" onClick={signOut}><Icon>logout</Icon>خروج</button></div>
+    </header>
+    <section className="wrap">
+      <div className="admin-stats">
+        <div><Icon>inventory_2</Icon><b>{items.length}</b><span>إجمالي المنتجات</span></div>
+        <div><Icon>visibility</Icon><b>{items.filter(p => p.active).length}</b><span>معروضة في المتجر</span></div>
+        <div><Icon>sell</Icon><b>{items.filter(p => p.old).length}</b><span>عليها خصم</span></div>
+        <div><Icon>remove_shopping_cart</Icon><b>{items.filter(p => !p.in_stock).length}</b><span>نفدت الكمية</span></div>
+      </div>
+      <div className="admin-toolbar">
+        <div className="chips">{[{ slug: 'all', label: 'الكل' }, ...CATS].map(c => <button key={c.slug} className={'chip ' + (cat === c.slug ? 'active' : '')} onClick={() => setCat(c.slug)}>{c.label} <small>{c.slug === 'all' ? items.length : items.filter(p => p.category === c.slug).length}</small></button>)}</div>
+        <div className="admin-search"><Icon>search</Icon><input placeholder="اسم المنتج أو العلامة" value={q} onChange={e => setQ(e.target.value)} /></div>
+        <button className="primary-button" onClick={() => { setMsg(''); setEdit({ ...empty, category: cat === 'all' ? 'skin' : cat }) }}><Icon>add</Icon>منتج جديد</button>
+      </div>
+      <div className="admin-products">
+        {!shown.length && <p className="admin-empty">لا توجد منتجات</p>}
+        {shown.map(p => <article key={p.id} className={'admin-product ' + (p.active ? '' : 'hidden-item')}>
+          <img src={resolveImage(p.image)} alt="" />
+          <div className="ap-info"><b>{p.name}</b><small>{p.brand} • {catLabel(p.category)}</small>
+            <div className="ap-price"><strong>{Number(p.price)} ₪</strong>{p.old && <del>{Number(p.old)} ₪</del>}{p.badge && <span className="ap-badge">{p.badge}</span>}</div>
+          </div>
+          <div className="ap-flags">
+            <button className={'flag ' + (p.in_stock ? 'on' : 'off')} onClick={() => toggle(p, 'in_stock')}>{p.in_stock ? 'متوفر' : 'نفد'}</button>
+            <button className={'flag ' + (p.active ? 'on' : 'off')} onClick={() => toggle(p, 'active')}>{p.active ? 'معروض' : 'مخفي'}</button>
+          </div>
+          <div className="ap-actions">
+            <button className="icon-button" aria-label="تعديل" onClick={() => { setMsg(''); setEdit({ ...p, old: p.old ?? '', badge: p.badge ?? '', desc: p.desc ?? '' }) }}><Icon>edit</Icon></button>
+            <button className="icon-button danger" aria-label="حذف" onClick={() => remove(p)}><Icon>delete</Icon></button>
+          </div>
+        </article>)}
+      </div>
+    </section>
+
+    {edit && <div className="admin-modal" onClick={() => setEdit(null)}>
+      <form className="admin-modal-card" onClick={e => e.stopPropagation()} onSubmit={save}>
+        <h2>{edit.id ? 'تعديل المنتج' : 'إضافة منتج جديد'}</h2>
+        <div className="ap-form">
+          <label className="full">اسم المنتج<input required value={edit.name} onChange={e => setEdit({ ...edit, name: e.target.value })} /></label>
+          <label>العلامة التجارية<input value={edit.brand} onChange={e => setEdit({ ...edit, brand: e.target.value })} /></label>
+          <label>القسم<select value={edit.category} onChange={e => setEdit({ ...edit, category: e.target.value })}>{CATS.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}</select></label>
+          <label>السعر (₪)<input required type="number" min="0" step="0.01" value={edit.price} onChange={e => setEdit({ ...edit, price: e.target.value })} /></label>
+          <label>السعر قبل الخصم (اختياري)<input type="number" min="0" step="0.01" value={edit.old} onChange={e => setEdit({ ...edit, old: e.target.value })} /></label>
+          <label className="full">رابط الصورة<input dir="ltr" required placeholder="https://..." value={edit.image} onChange={e => setEdit({ ...edit, image: e.target.value })} /></label>
+          {edit.image && <img className="ap-preview full" src={resolveImage(edit.image)} alt="" />}
+          <label>الشارة<input placeholder="مثال: الأكثر طلباً" value={edit.badge} onChange={e => setEdit({ ...edit, badge: e.target.value })} /></label>
+          <label>وصف قصير<input value={edit.desc} onChange={e => setEdit({ ...edit, desc: e.target.value })} /></label>
+          <label className="check"><input type="checkbox" checked={edit.in_stock} onChange={e => setEdit({ ...edit, in_stock: e.target.checked })} />متوفر في المخزون</label>
+          <label className="check"><input type="checkbox" checked={edit.active} onChange={e => setEdit({ ...edit, active: e.target.checked })} />معروض في المتجر</label>
+        </div>
+        {msg && <p className="admin-msg">{msg}</p>}
+        <div className="admin-actions">
+          <button className="primary-button" disabled={busy}><Icon>save</Icon>{busy ? 'جارٍ الحفظ...' : 'حفظ'}</button>
+          <button type="button" className="soft-button" onClick={() => setEdit(null)}>إلغاء</button>
+        </div>
+      </form>
+    </div>}
+  </main>
+}
