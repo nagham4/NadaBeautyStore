@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Footer, Header, Icon, ProductCard, Toast } from '../components/StoreShell'
-import { images, products } from '../components/store-data'
+import { images } from '../components/store-data'
+import { useProducts } from '../components/products-store'
 
 export const Route = createFileRoute('/')({
  head:()=>({meta:[{title:'ندى للعناية والجمال | منتجات أصلية مختارة بعناية'},{name:'description',content:'تسوقي أفضل منتجات العناية بالبشرة والمكياج والشعر والعطور الأصلية من متجر ندى.'},{property:'og:title',content:'ندى للعناية والجمال'},{property:'og:description',content:'مختارات عناية وجمال أصلية مع توصيل سريع ودفع عند الاستلام.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}), component:Home
 })
 function Home(){
+ const products=useProducts()
  const [toast,setToast]=useState(false); const add=()=>{setToast(true);setTimeout(()=>setToast(false),2200)}
  const cats=[['skin','العناية بالبشرة','23 منتج متاح',images.categorySkin],['makeup','المكياج والتجميل','منتجات ثبات عالي',images.categoryMakeup],['hair','العناية بالشعر','شعر أقوى وأكثر لمعاناً',images.categoryHair],['perfume','العطور الفاخرة','عبق فاخر يدوم',images.categoryPerfume]]
  return <div dir="rtl"><Header/><main>
