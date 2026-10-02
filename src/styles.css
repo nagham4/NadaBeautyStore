@@ -96,3 +96,15 @@
 .ap-preview{width:120px;height:120px;object-fit:cover;border-radius:14px}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @media(max-width:700px){.admin-product{grid-template-columns:56px 1fr;}.admin-product img{width:56px;height:56px}.ap-flags,.ap-actions{grid-column:2}.ap-form{grid-template-columns:1fr}}
+
+.ap-upload{display:flex;flex-direction:column;gap:8px}
+.ap-upload>span{font-weight:600;font-size:.9rem}
+.ap-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px;border:2px dashed var(--rose,#e8c5cc);border-radius:16px;cursor:pointer;text-align:center;transition:border-color .25s,background .25s,transform .25s}
+.ap-drop:hover{border-color:var(--primary);transform:translateY(-2px)}
+.ap-drop.busy{opacity:.6;pointer-events:none;animation:apPulse 1.2s ease-in-out infinite}
+.ap-drop .material-symbols-outlined{font-size:40px;color:var(--primary)}
+.ap-drop small{opacity:.65}
+.ap-drop .ap-preview{max-height:160px;width:auto;border-radius:12px;object-fit:contain}
+.ap-upload details summary{cursor:pointer;font-size:.85rem;opacity:.75}
+.ap-upload details input{margin-top:6px;width:100%}
+@keyframes apPulse{50%{opacity:.35}}

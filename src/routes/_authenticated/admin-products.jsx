@@ -46,8 +46,26 @@ function AdminProducts() {
   const shown = useMemo(() => items.filter(p =>
     (cat === 'all' || p.category === cat) && (!q || p.name.includes(q) || p.brand.toLowerCase().includes(q.toLowerCase()))), [items, cat, q])
 
+  const [uploading, setUploading] = useState(false)
+  const upload = async file => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setMsg('الملف المختار ليس صورة'); return }
+    if (file.size > 5 * 1024 * 1024) { setMsg('حجم الصورة أكبر من 5 ميغابايت'); return }
+    setUploading(true); setMsg('')
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
+    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+    const { error } = await supabase.storage.from('product-images').upload(path, file, { contentType: file.type })
+    if (error) { setUploading(false); setMsg('تعذر رفع الصورة: ' + error.message); return }
+    const { data, error: e2 } = await supabase.storage.from('product-images').createSignedUrl(path, 60 * 60 * 24 * 365 * 20)
+    setUploading(false)
+    if (e2) { setMsg('تعذر تجهيز رابط الصورة'); return }
+    setEdit(x => ({ ...x, image: data.signedUrl }))
+  }
+
   const save = async e => {
-    e.preventDefault(); setBusy(true); setMsg('')
+    e.preventDefault(); setMsg('')
+    if (!edit.image.trim()) { setMsg('يرجى اختيار صورة للمنتج'); return }
+    setBusy(true)
     const row = { name: edit.name.trim(), brand: edit.brand.trim(), category: edit.category, price: Number(edit.price),
       old: edit.old === '' || edit.old == null ? null : Number(edit.old), image: edit.image.trim(), badge: edit.badge || null,
       desc: edit.desc || null, in_stock: edit.in_stock, active: edit.active }
@@ -120,8 +138,18 @@ function AdminProducts() {
           <label>القسم<select value={edit.category} onChange={e => setEdit({ ...edit, category: e.target.value })}>{CATS.map(c => <option key={c.slug} value={c.slug}>{c.label}</option>)}</select></label>
           <label>السعر (₪)<input required type="number" min="0" step="0.01" value={edit.price} onChange={e => setEdit({ ...edit, price: e.target.value })} /></label>
           <label>السعر قبل الخصم (اختياري)<input type="number" min="0" step="0.01" value={edit.old} onChange={e => setEdit({ ...edit, old: e.target.value })} /></label>
-          <label className="full">رابط الصورة<input dir="ltr" required placeholder="https://..." value={edit.image} onChange={e => setEdit({ ...edit, image: e.target.value })} /></label>
-          {edit.image && <img className="ap-preview full" src={resolveImage(edit.image)} alt="" />}
+          <div className="full ap-upload">
+            <span>صورة المنتج</span>
+            <label className={'ap-drop ' + (uploading ? 'busy' : '')}>
+              {edit.image ? <img className="ap-preview" src={resolveImage(edit.image)} alt="" /> : <Icon>add_photo_alternate</Icon>}
+              <b>{uploading ? 'جارٍ رفع الصورة...' : edit.image ? 'اضغطي لتغيير الصورة' : 'اختاري صورة من جهازكِ'}</b>
+              <small>JPG أو PNG أو WEBP — حتى 5 ميغابايت</small>
+              <input type="file" accept="image/*" hidden disabled={uploading} onChange={e => upload(e.target.files?.[0])} />
+            </label>
+            <details><summary>أو الصقي رابط صورة</summary>
+              <input dir="ltr" placeholder="https://..." value={edit.image} onChange={e => setEdit({ ...edit, image: e.target.value })} />
+            </details>
+          </div>
           <label>الشارة<input placeholder="مثال: الأكثر طلباً" value={edit.badge} onChange={e => setEdit({ ...edit, badge: e.target.value })} /></label>
           <label>وصف قصير<input value={edit.desc} onChange={e => setEdit({ ...edit, desc: e.target.value })} /></label>
           <label className="check"><input type="checkbox" checked={edit.in_stock} onChange={e => setEdit({ ...edit, in_stock: e.target.checked })} />متوفر في المخزون</label>
