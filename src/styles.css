@@ -108,3 +108,19 @@
 .ap-upload details summary{cursor:pointer;font-size:.85rem;opacity:.75}
 .ap-upload details input{margin-top:6px;width:100%}
 @keyframes apPulse{50%{opacity:.35}}
+.ap-upload>span small{font-weight:400;opacity:.65}
+.ap-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.ap-gallery .ap-drop{min-height:110px;padding:10px}
+.ap-thumb{position:relative;margin:0;aspect-ratio:1;border-radius:14px;overflow:hidden;border:2px solid transparent;background:var(--surface,#faf5f6);animation:apIn .35s ease both}
+.ap-thumb.main{border-color:var(--primary)}
+.ap-thumb img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.ap-thumb:hover img{transform:scale(1.06)}
+.ap-thumb em{position:absolute;top:6px;right:6px;font-style:normal;font-size:.7rem;padding:2px 8px;border-radius:99px;background:var(--primary);color:var(--primary-foreground,#fff)}
+.ap-thumb-actions{position:absolute;inset:auto 0 0 0;display:flex;justify-content:center;gap:6px;padding:6px;background:linear-gradient(transparent,rgba(0,0,0,.55));opacity:0;transform:translateY(8px);transition:.25s}
+.ap-thumb:hover .ap-thumb-actions,.ap-thumb:focus-within .ap-thumb-actions{opacity:1;transform:none}
+@media (hover:none){.ap-thumb-actions{opacity:1;transform:none}}
+.ap-thumb-actions button,.ap-thumb-actions label{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:var(--primary);cursor:pointer}
+.ap-thumb-actions .material-symbols-outlined{font-size:18px}
+.ap-thumb-actions .del{color:#b3261e}
+.ap-url{display:flex;gap:8px;margin-top:6px}.ap-url input{flex:1}
+@keyframes apIn{from{opacity:0;transform:scale(.9)}}

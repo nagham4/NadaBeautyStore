@@ -47,27 +47,46 @@ function AdminProducts() {
     (cat === 'all' || p.category === cat) && (!q || p.name.includes(q) || p.brand.toLowerCase().includes(q.toLowerCase()))), [items, cat, q])
 
   const [uploading, setUploading] = useState(false)
-  const upload = async file => {
-    if (!file) return
-    if (!file.type.startsWith('image/')) { setMsg('الملف المختار ليس صورة'); return }
-    if (file.size > 5 * 1024 * 1024) { setMsg('حجم الصورة أكبر من 5 ميغابايت'); return }
-    setUploading(true); setMsg('')
+  const [urlInput, setUrlInput] = useState('')
+  const uploadOne = async file => {
+    if (!file.type.startsWith('image/')) throw new Error('الملف المختار ليس صورة')
+    if (file.size > 5 * 1024 * 1024) throw new Error('حجم الصورة أكبر من 5 ميغابايت')
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase()
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
     const { error } = await supabase.storage.from('product-images').upload(path, file, { contentType: file.type })
-    if (error) { setUploading(false); setMsg('تعذر رفع الصورة: ' + error.message); return }
+    if (error) throw new Error('تعذر رفع الصورة: ' + error.message)
     const { data, error: e2 } = await supabase.storage.from('product-images').createSignedUrl(path, 60 * 60 * 24 * 365 * 20)
-    setUploading(false)
-    if (e2) { setMsg('تعذر تجهيز رابط الصورة'); return }
-    setEdit(x => ({ ...x, image: data.signedUrl }))
+    if (e2) throw new Error('تعذر تجهيز رابط الصورة')
+    return data.signedUrl
   }
+  // replaceIndex: number to replace a specific image, undefined to append
+  const upload = async (files, replaceIndex) => {
+    const list = [...(files || [])]
+    if (!list.length) return
+    setUploading(true); setMsg('')
+    try {
+      const urls = []
+      for (const f of list) urls.push(await uploadOne(f))
+      setEdit(x => {
+        const g = [...x.gallery]
+        if (replaceIndex != null) g[replaceIndex] = urls[0]
+        else g.push(...urls)
+        return { ...x, gallery: g }
+      })
+    } catch (err) { setMsg(err.message) }
+    setUploading(false)
+  }
+  const removeImg = i => setEdit(x => ({ ...x, gallery: x.gallery.filter((_, j) => j !== i) }))
+  const makeMain = i => setEdit(x => { const g = [...x.gallery]; const [m] = g.splice(i, 1); return { ...x, gallery: [m, ...g] } })
+  const addUrl = () => { const u = urlInput.trim(); if (!u) return; setEdit(x => ({ ...x, gallery: [...x.gallery, u] })); setUrlInput('') }
+  const openEdit = p => { setMsg(''); setUrlInput(''); setEdit(p) }
 
   const save = async e => {
     e.preventDefault(); setMsg('')
-    if (!edit.image.trim()) { setMsg('يرجى اختيار صورة للمنتج'); return }
+    if (!edit.gallery.length) { setMsg('يرجى إضافة صورة واحدة على الأقل للمنتج'); return }
     setBusy(true)
     const row = { name: edit.name.trim(), brand: edit.brand.trim(), category: edit.category, price: Number(edit.price),
-      old: edit.old === '' || edit.old == null ? null : Number(edit.old), image: edit.image.trim(), badge: edit.badge || null,
+      old: edit.old === '' || edit.old == null ? null : Number(edit.old), image: edit.gallery[0], images: edit.gallery, badge: edit.badge || null,
       desc: edit.desc || null, in_stock: edit.in_stock, active: edit.active }
     const { error } = edit.id
       ? await supabase.from('products').update(row).eq('id', edit.id)
@@ -108,7 +127,7 @@ function AdminProducts() {
       <div className="admin-toolbar">
         <div className="chips">{[{ slug: 'all', label: 'الكل' }, ...CATS].map(c => <button key={c.slug} className={'chip ' + (cat === c.slug ? 'active' : '')} onClick={() => setCat(c.slug)}>{c.label} <small>{c.slug === 'all' ? items.length : items.filter(p => p.category === c.slug).length}</small></button>)}</div>
         <div className="admin-search"><Icon>search</Icon><input placeholder="اسم المنتج أو العلامة" value={q} onChange={e => setQ(e.target.value)} /></div>
-        <button className="primary-button" onClick={() => { setMsg(''); setEdit({ ...empty, category: cat === 'all' ? 'skin' : cat }) }}><Icon>add</Icon>منتج جديد</button>
+        <button className="primary-button" onClick={() => openEdit({ ...empty, gallery: [], category: cat === 'all' ? 'skin' : cat })}><Icon>add</Icon>منتج جديد</button>
       </div>
       <div className="admin-products">
         {!shown.length && <p className="admin-empty">لا توجد منتجات</p>}
@@ -122,7 +141,7 @@ function AdminProducts() {
             <button className={'flag ' + (p.active ? 'on' : 'off')} onClick={() => toggle(p, 'active')}>{p.active ? 'معروض' : 'مخفي'}</button>
           </div>
           <div className="ap-actions">
-            <button className="icon-button" aria-label="تعديل" onClick={() => { setMsg(''); setEdit({ ...p, old: p.old ?? '', badge: p.badge ?? '', desc: p.desc ?? '' }) }}><Icon>edit</Icon></button>
+            <button className="icon-button" aria-label="تعديل" onClick={() => openEdit({ ...p, old: p.old ?? '', badge: p.badge ?? '', desc: p.desc ?? '', gallery: p.images?.length ? p.images : p.image ? [p.image] : [] })}><Icon>edit</Icon></button>
             <button className="icon-button danger" aria-label="حذف" onClick={() => remove(p)}><Icon>delete</Icon></button>
           </div>
         </article>)}
@@ -139,15 +158,26 @@ function AdminProducts() {
           <label>السعر (₪)<input required type="number" min="0" step="0.01" value={edit.price} onChange={e => setEdit({ ...edit, price: e.target.value })} /></label>
           <label>السعر قبل الخصم (اختياري)<input type="number" min="0" step="0.01" value={edit.old} onChange={e => setEdit({ ...edit, old: e.target.value })} /></label>
           <div className="full ap-upload">
-            <span>صورة المنتج</span>
-            <label className={'ap-drop ' + (uploading ? 'busy' : '')}>
-              {edit.image ? <img className="ap-preview" src={resolveImage(edit.image)} alt="" /> : <Icon>add_photo_alternate</Icon>}
-              <b>{uploading ? 'جارٍ رفع الصورة...' : edit.image ? 'اضغطي لتغيير الصورة' : 'اختاري صورة من جهازكِ'}</b>
-              <small>JPG أو PNG أو WEBP — حتى 5 ميغابايت</small>
-              <input type="file" accept="image/*" hidden disabled={uploading} onChange={e => upload(e.target.files?.[0])} />
-            </label>
-            <details><summary>أو الصقي رابط صورة</summary>
-              <input dir="ltr" placeholder="https://..." value={edit.image} onChange={e => setEdit({ ...edit, image: e.target.value })} />
+            <span>صور المنتج <small>({edit.gallery.length}) — الصورة الأولى هي الرئيسية</small></span>
+            <div className="ap-gallery">
+              {edit.gallery.map((src, i) => <figure key={src + i} className={'ap-thumb ' + (i === 0 ? 'main' : '')}>
+                <img src={resolveImage(src)} alt="" />
+                {i === 0 && <em>رئيسية</em>}
+                <div className="ap-thumb-actions">
+                  {i !== 0 && <button type="button" title="جعلها رئيسية" onClick={() => makeMain(i)}><Icon>star</Icon></button>}
+                  <label title="استبدال"><Icon>sync</Icon><input type="file" accept="image/*" hidden disabled={uploading} onChange={e => { upload(e.target.files, i); e.target.value = '' }} /></label>
+                  <button type="button" title="حذف" className="del" onClick={() => removeImg(i)}><Icon>delete</Icon></button>
+                </div>
+              </figure>)}
+              <label className={'ap-drop ' + (uploading ? 'busy' : '')}>
+                <Icon>add_photo_alternate</Icon>
+                <b>{uploading ? 'جارٍ الرفع...' : 'إضافة صور'}</b>
+                <small>حتى 5 ميغابايت للصورة</small>
+                <input type="file" accept="image/*" multiple hidden disabled={uploading} onChange={e => { upload(e.target.files); e.target.value = '' }} />
+              </label>
+            </div>
+            <details><summary>أو أضيفي صورة برابط</summary>
+              <div className="ap-url"><input dir="ltr" placeholder="https://..." value={urlInput} onChange={e => setUrlInput(e.target.value)} /><button type="button" className="soft-button" onClick={addUrl}>إضافة</button></div>
             </details>
           </div>
           <label>الشارة<input placeholder="مثال: الأكثر طلباً" value={edit.badge} onChange={e => setEdit({ ...edit, badge: e.target.value })} /></label>

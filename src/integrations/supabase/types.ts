@@ -69,6 +69,7 @@ export type Database = {
           desc: string | null
           id: number
           image: string
+          images: string[]
           in_stock: boolean
           name: string
           old: number | null
@@ -84,6 +85,7 @@ export type Database = {
           desc?: string | null
           id?: number
           image?: string
+          images?: string[]
           in_stock?: boolean
           name: string
           old?: number | null
@@ -99,6 +101,7 @@ export type Database = {
           desc?: string | null
           id?: number
           image?: string
+          images?: string[]
           in_stock?: boolean
           name?: string
           old?: number | null
