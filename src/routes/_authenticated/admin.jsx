@@ -58,7 +58,7 @@ function AdminPage() {
   return <main dir="rtl" className="admin">
     <header className="admin-top wrap">
       <div className="brand"><strong>ندى</strong><span>لوحة الإدارة</span></div>
-      <nav className="admin-tabs"><Link to="/admin" className="active">الطلبات</Link><Link to="/admin-products">المنتجات</Link></nav>
+      <nav className="admin-tabs"><Link to="/admin" className="active">الطلبات</Link><Link to="/admin-products">المنتجات</Link><Link to="/admin-reports">التقارير</Link></nav>
       <div className="admin-top-actions"><Link to="/" className="soft-button"><Icon>storefront</Icon>المتجر</Link><button className="soft-button" onClick={signOut}><Icon>logout</Icon>خروج</button></div>
     </header>
     <section className="wrap">
