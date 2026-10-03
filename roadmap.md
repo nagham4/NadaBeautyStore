@@ -8,4 +8,5 @@
 - [x] Complete missing category pages (products added for makeup, hair, body, perfume, tools + offers view).
 - [x] Admin phase 1: admin login + orders dashboard (status, WhatsApp).
 - [x] Admin phase 2: products in database + product management (/admin-products).
-- [ ] Admin phase 3: stats, coupons, settings.
+- [x] Admin reports: sales chart, top products, restock alerts (/admin-reports).
+- [ ] Admin phase 3: coupons, settings.
