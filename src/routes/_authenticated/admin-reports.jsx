@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { Icon } from '../../components/StoreShell'
+import { AdminNav } from '../../components/AdminLayout'
 import { resolveImage } from '../../components/products-store'
 
 export const Route = createFileRoute('/_authenticated/admin-reports')({
@@ -79,9 +80,9 @@ function Reports() {
   return <main dir="rtl" className="admin">
     <header className="admin-top wrap">
       <div className="brand"><strong>ندى</strong><span>لوحة الإدارة</span></div>
-      <nav className="admin-tabs"><Link to="/admin">الطلبات</Link><Link to="/admin-products">المنتجات</Link><Link to="/admin-reports" className="active">التقارير</Link></nav>
       <div className="admin-top-actions"><Link to="/" className="soft-button"><Icon>storefront</Icon>المتجر</Link><button className="soft-button" onClick={signOut}><Icon>logout</Icon>خروج</button></div>
     </header>
+    <div className="wrap"><AdminNav /></div>
     <section className="wrap">
       <div className="admin-toolbar">
         <div className="chips">{[[7, 'آخر 7 أيام'], [30, 'آخر 30 يوماً'], [90, 'آخر 3 أشهر']].map(([v, l]) => <button key={v} className={'chip ' + (range === v ? 'active' : '')} onClick={() => setRange(v)}>{l}</button>)}</div>
