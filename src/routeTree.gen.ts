@@ -25,6 +25,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedAdminBrandsRouteImport } from './routes/_authenticated/admin-brands'
 import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin-categories'
 import { Route as AuthenticatedAdminCouponsRouteImport } from './routes/_authenticated/admin-coupons'
+import { Route as AuthenticatedAdminDashboardRouteImport } from './routes/_authenticated/admin-dashboard'
 import { Route as AuthenticatedAdminFaqsRouteImport } from './routes/_authenticated/admin-faqs'
 import { Route as AuthenticatedAdminInventoryRouteImport } from './routes/_authenticated/admin-inventory'
 import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin-products'
@@ -114,6 +115,12 @@ const AuthenticatedAdminCouponsRoute =
     path: '/admin-coupons',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminDashboardRoute =
+  AuthenticatedAdminDashboardRouteImport.update({
+    id: '/admin-dashboard',
+    path: '/admin-dashboard',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminFaqsRoute = AuthenticatedAdminFaqsRouteImport.update({
   id: '/admin-faqs',
   path: '/admin-faqs',
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/admin-brands': typeof AuthenticatedAdminBrandsRoute
   '/admin-categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin-coupons': typeof AuthenticatedAdminCouponsRoute
+  '/admin-dashboard': typeof AuthenticatedAdminDashboardRoute
   '/admin-faqs': typeof AuthenticatedAdminFaqsRoute
   '/admin-inventory': typeof AuthenticatedAdminInventoryRoute
   '/admin-products': typeof AuthenticatedAdminProductsRoute
@@ -189,6 +197,7 @@ export interface FileRoutesByTo {
   '/admin-brands': typeof AuthenticatedAdminBrandsRoute
   '/admin-categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin-coupons': typeof AuthenticatedAdminCouponsRoute
+  '/admin-dashboard': typeof AuthenticatedAdminDashboardRoute
   '/admin-faqs': typeof AuthenticatedAdminFaqsRoute
   '/admin-inventory': typeof AuthenticatedAdminInventoryRoute
   '/admin-products': typeof AuthenticatedAdminProductsRoute
@@ -214,6 +223,7 @@ export interface FileRoutesById {
   '/_authenticated/admin-brands': typeof AuthenticatedAdminBrandsRoute
   '/_authenticated/admin-categories': typeof AuthenticatedAdminCategoriesRoute
   '/_authenticated/admin-coupons': typeof AuthenticatedAdminCouponsRoute
+  '/_authenticated/admin-dashboard': typeof AuthenticatedAdminDashboardRoute
   '/_authenticated/admin-faqs': typeof AuthenticatedAdminFaqsRoute
   '/_authenticated/admin-inventory': typeof AuthenticatedAdminInventoryRoute
   '/_authenticated/admin-products': typeof AuthenticatedAdminProductsRoute
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/admin-brands'
     | '/admin-categories'
     | '/admin-coupons'
+    | '/admin-dashboard'
     | '/admin-faqs'
     | '/admin-inventory'
     | '/admin-products'
@@ -262,6 +273,7 @@ export interface FileRouteTypes {
     | '/admin-brands'
     | '/admin-categories'
     | '/admin-coupons'
+    | '/admin-dashboard'
     | '/admin-faqs'
     | '/admin-inventory'
     | '/admin-products'
@@ -286,6 +298,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin-brands'
     | '/_authenticated/admin-categories'
     | '/_authenticated/admin-coupons'
+    | '/_authenticated/admin-dashboard'
     | '/_authenticated/admin-faqs'
     | '/_authenticated/admin-inventory'
     | '/_authenticated/admin-products'
@@ -423,6 +436,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCouponsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin-dashboard': {
+      id: '/_authenticated/admin-dashboard'
+      path: '/admin-dashboard'
+      fullPath: '/admin-dashboard'
+      preLoaderRoute: typeof AuthenticatedAdminDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin-faqs': {
       id: '/_authenticated/admin-faqs'
       path: '/admin-faqs'
@@ -473,6 +493,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminBrandsRoute: typeof AuthenticatedAdminBrandsRoute
   AuthenticatedAdminCategoriesRoute: typeof AuthenticatedAdminCategoriesRoute
   AuthenticatedAdminCouponsRoute: typeof AuthenticatedAdminCouponsRoute
+  AuthenticatedAdminDashboardRoute: typeof AuthenticatedAdminDashboardRoute
   AuthenticatedAdminFaqsRoute: typeof AuthenticatedAdminFaqsRoute
   AuthenticatedAdminInventoryRoute: typeof AuthenticatedAdminInventoryRoute
   AuthenticatedAdminProductsRoute: typeof AuthenticatedAdminProductsRoute
@@ -486,6 +507,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminBrandsRoute: AuthenticatedAdminBrandsRoute,
   AuthenticatedAdminCategoriesRoute: AuthenticatedAdminCategoriesRoute,
   AuthenticatedAdminCouponsRoute: AuthenticatedAdminCouponsRoute,
+  AuthenticatedAdminDashboardRoute: AuthenticatedAdminDashboardRoute,
   AuthenticatedAdminFaqsRoute: AuthenticatedAdminFaqsRoute,
   AuthenticatedAdminInventoryRoute: AuthenticatedAdminInventoryRoute,
   AuthenticatedAdminProductsRoute: AuthenticatedAdminProductsRoute,
