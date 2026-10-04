@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/integrations/supabase/client'
 import { Icon } from '../../components/StoreShell'
+import { AdminNav } from '../../components/AdminLayout'
 
 export const Route = createFileRoute('/_authenticated/admin')({
   head: () => ({ meta: [
@@ -58,9 +59,9 @@ function AdminPage() {
   return <main dir="rtl" className="admin">
     <header className="admin-top wrap">
       <div className="brand"><strong>ندى</strong><span>لوحة الإدارة</span></div>
-      <nav className="admin-tabs"><Link to="/admin" className="active">الطلبات</Link><Link to="/admin-products">المنتجات</Link><Link to="/admin-reports">التقارير</Link></nav>
       <div className="admin-top-actions"><Link to="/" className="soft-button"><Icon>storefront</Icon>المتجر</Link><button className="soft-button" onClick={signOut}><Icon>logout</Icon>خروج</button></div>
     </header>
+    <div className="wrap"><AdminNav /></div>
     <section className="wrap">
       <div className="admin-stats">
         <div><Icon>receipt_long</Icon><b>{orders.length}</b><span>إجمالي الطلبات</span></div>

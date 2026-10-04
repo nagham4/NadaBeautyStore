@@ -9,4 +9,5 @@
 - [x] Admin phase 1: admin login + orders dashboard (status, WhatsApp).
 - [x] Admin phase 2: products in database + product management (/admin-products).
 - [x] Admin reports: sales chart, top products, restock alerts (/admin-reports).
-- [ ] Admin phase 3: coupons, settings.
+- [x] Admin phase 3: dashboard, categories, brands, inventory, coupons, shipping, FAQs, settings (sample data, ready for ASP.NET API).
+- [ ] Product form extras (variants, skin types, slug, ingredients) and orders date filter/payment column.
