@@ -11,4 +11,4 @@
 - [x] Admin reports: sales chart, top products, restock alerts (/admin-reports).
 - [x] Admin phase 3: dashboard, categories, brands, inventory, coupons, shipping, FAQs, settings (sample data, ready for ASP.NET API).
 - [ ] Product form extras (variants, skin types, slug, ingredients) and orders date filter/payment column.
-- [ ] Allow admins to upload and save the homepage main image in settings.
+- [x] Allow admins to upload and save the homepage main image in settings; verified upload, guest display, and restoration.
