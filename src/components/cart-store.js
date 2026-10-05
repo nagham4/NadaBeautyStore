@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 const KEY = 'nadi-cart-v1'
+const serverItems = []
 let items = []
 let loaded = false
 const listeners = new Set()
@@ -32,6 +33,7 @@ export function clearCart() { items = []; persist() }
 export function useCart() {
   return useSyncExternalStore(
     (l) => { listeners.add(l); return () => listeners.delete(l) },
-    () => items
+    () => items,
+    () => serverItems
   )
 }

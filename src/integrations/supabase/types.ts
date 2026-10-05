@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      homepage_settings: {
+        Row: {
+          hero_image: string
+          id: string
+        }
+        Insert: {
+          hero_image?: string
+          id?: string
+        }
+        Update: {
+          hero_image?: string
+          id?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           address: string
