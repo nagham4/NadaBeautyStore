@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Persist the homepage image in its own public-read, admin-write Cloud table and load it through a public server function; changes must reach all visitors, not only the admin browser.
