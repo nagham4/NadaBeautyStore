@@ -10,3 +10,4 @@
 <!-- LOVABLE:END -->
 
 - Persist the homepage image in its own public-read, admin-write Cloud table and load it through a public server function; changes must reach all visitors, not only the admin browser.
+- Handle the admin logo shortcut in the shared storefront header, deferring ordinary home navigation briefly so repeated clicks survive across pages; keep authentication guards unchanged.

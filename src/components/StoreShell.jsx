@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { addToCart, initCart, useCart } from './cart-store'
 
 export function Icon({children}) { return <span className="material-symbols-outlined" aria-hidden="true">{children}</span> }
@@ -19,6 +19,28 @@ export function Header() {
  const [searchOpen,setSearchOpen]=useState(false)
  const [q,setQ]=useState('')
  const navigate=useNavigate()
+ const logoClicks=useRef({count:0,startedAt:0,timer:null})
+ useEffect(()=>()=>{ clearTimeout(logoClicks.current.timer) },[])
+ const onLogoClick=e=>{
+  if(e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  const clicks=logoClicks.current
+  const now=Date.now()
+  clearTimeout(clicks.timer)
+  if(now-clicks.startedAt>900){ clicks.count=0; clicks.startedAt=now }
+  clicks.count+=1
+  if(clicks.count===3){
+   clicks.count=0
+   clicks.startedAt=0
+   navigate({to:'/auth'})
+   return
+  }
+  clicks.timer=setTimeout(()=>{
+   clicks.count=0
+   clicks.startedAt=0
+   navigate({to:'/'})
+  },450)
+ }
  const items=useCart()
  const cartCount=items.reduce((s,x)=>s+x.qty,0)
  useEffect(()=>{ initCart() },[])
@@ -27,7 +49,7 @@ export function Header() {
   <div className="announcement"><div className="wrap announcement-inner"><span><Icon>verified</Icon> توصيل سريع لكافة المناطق • الدفع عند الاستلام متاح • منتجات أصلية ومضمونة 100%</span><span className="desktop-only"><Icon>support_agent</Icon> خدمة العملاء والواتساب</span></div></div>
   <header className="site-header">
    <div className="wrap header-main">
-    <Link to="/" className="brand"><strong>ندى</strong><span>للعناية والجمال</span><small>NADI BEAUTY ATELIER</small></Link>
+    <Link to="/" className="brand" onClick={onLogoClick}><strong>ندى</strong><span>للعناية والجمال</span><small>NADI BEAUTY ATELIER</small></Link>
     <form className={'search '+(searchOpen?'open':'')} onSubmit={doSearch}><Icon>search</Icon><input aria-label="بحث" value={q} onChange={e=>setQ(e.target.value)} placeholder="ابحثي عن منتج، علامة تجارية، أو تصنيف..."/><button className="icon-button" type="button" onClick={()=>setSearchOpen(false)} aria-label="إغلاق البحث"><Icon>close</Icon></button></form>
     <div className="header-actions"><button className="icon-button mobile-search" onClick={()=>setSearchOpen(true)} aria-label="فتح البحث"><Icon>search</Icon></button><Link to="/favorites" className="soft-button"><Icon>favorite</Icon><span>المفضلة</span><b>3</b></Link><Link to="/cart" className="cart-button"><Icon>shopping_bag</Icon><span>السلة</span><b>{cartCount}</b></Link></div>
    </div>
