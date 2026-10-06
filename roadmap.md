@@ -13,3 +13,6 @@
 - [ ] Product form extras (variants, skin types, slug, ingredients) and orders date filter/payment column.
 - [x] Allow admins to upload and save the homepage main image in settings; verified upload, guest display, and restoration.
 - [x] Add and verify a hidden triple-click header logo shortcut to admin sign-in while preserving normal homepage navigation.
+- [ ] Fix selected-product details, gallery, and purchase actions.
+- [ ] Refine comfortable motion and reduced-motion behavior without changing the theme.
+- [ ] Test storefront and available admin workflows; fix discovered interaction errors and report unverified areas.
