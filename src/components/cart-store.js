@@ -18,6 +18,8 @@ function persist() {
   emit()
 }
 export function addToCart(p, qty = 1) {
+  initCart()
+  if (p.in_stock === false) return
   const exists = items.some((x) => x.id === p.id)
   items = exists
     ? items.map((x) => (x.id === p.id ? { ...x, qty: Math.min(99, x.qty + qty) } : x))
