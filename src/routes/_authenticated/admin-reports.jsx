@@ -12,6 +12,7 @@ export const Route = createFileRoute('/_authenticated/admin-reports')({
     { property: 'og:title', content: 'التقارير والإحصائيات — ندى' },
     { property: 'og:description', content: 'مبيعات متجر ندى والمنتجات الأكثر طلباً.' },
     { name: 'robots', content: 'noindex' },
+    { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }),
   component: Reports,
 })

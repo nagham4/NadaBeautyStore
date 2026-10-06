@@ -12,7 +12,7 @@ export const Route = createFileRoute('/')({
  loader: ({ context }) => context.queryClient.ensureQueryData(homepageImageQuery),
  errorComponent: () => <div dir="rtl"><Header/><main className="wrap empty-state"><h1>تعذر تحميل الصفحة</h1><a className="primary-button" href="/">إعادة المحاولة</a></main><Footer/></div>,
  notFoundComponent: () => <div dir="rtl"><Header/><main className="wrap empty-state">الصفحة غير موجودة</main><Footer/></div>,
- head:()=>({meta:[{title:'ندى للعناية والجمال | منتجات أصلية مختارة بعناية'},{name:'description',content:'تسوقي أفضل منتجات العناية بالبشرة والمكياج والشعر والعطور الأصلية من متجر ندى.'},{property:'og:title',content:'ندى للعناية والجمال'},{property:'og:description',content:'مختارات عناية وجمال أصلية مع توصيل سريع ودفع عند الاستلام.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}), component:Home
+ head:({loaderData})=>({meta:[{title:'ندى للعناية والجمال | منتجات أصلية مختارة بعناية'},{name:'description',content:'تسوقي أفضل منتجات العناية بالبشرة والمكياج والشعر والعطور الأصلية من متجر ندى.'},{property:'og:title',content:'ندى للعناية والجمال'},{property:'og:description',content:'مختارات عناية وجمال أصلية مع توصيل سريع ودفع عند الاستلام.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'},{property:'og:image',content:loaderData||images.hero},{name:'twitter:image',content:loaderData||images.hero}]}), component:Home
 })
 function Home(){
  const { data: heroImage } = useSuspenseQuery(homepageImageQuery)
