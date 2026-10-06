@@ -13,6 +13,7 @@ export const Route = createFileRoute('/_authenticated/admin-products')({
     { property: 'og:title', content: 'إدارة المنتجات — ندى' },
     { property: 'og:description', content: 'إضافة وتعديل وحذف منتجات متجر ندى.' },
     { name: 'robots', content: 'noindex' },
+    { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }),
   component: AdminProducts,
 })
