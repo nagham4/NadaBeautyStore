@@ -189,7 +189,7 @@ function AdminProducts() {
         </div>
         {msg && <p className="admin-msg">{msg}</p>}
         <div className="admin-actions">
-          <button className="primary-button" disabled={busy}><Icon>save</Icon>{busy ? 'جارٍ الحفظ...' : 'حفظ'}</button>
+          <button className="primary-button" disabled={busy || uploading}><Icon>save</Icon>{busy ? 'جارٍ الحفظ...' : 'حفظ'}</button>
           <button type="button" className="soft-button" onClick={() => setEdit(null)}>إلغاء</button>
         </div>
       </form>
